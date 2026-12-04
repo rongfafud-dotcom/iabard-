@@ -242,7 +242,8 @@ function parseEntry(raw, style) {
   const cardLines = srcLines.slice(0, 6);
 
   return {title, desc, lines: cardLines, yt: ytId(yt), isShort: /youtube\.com\/shorts\//.test(yt || ''),
-          image: images[0] || null, hasAudio: audio.length > 0, audio, localVid, download, copyText};
+          image: images[0] || null, hasAudio: audio.length > 0, audio, localVid, download, copyText,
+          text: body};
 }
 
 function page(a) {
@@ -489,6 +490,7 @@ async function main() {
   const variants = Object.create(null);
   const feed = [];
   const cards = [];
+  const searchIndex = [];
 
   for (const src of sources) {
     const code = src.code || PANEL_CODE[src.panel] || slugify(src.panel, 20);
@@ -548,6 +550,10 @@ async function main() {
       // within one commit: a lower idx was appended later, i.e. is newer.
       feed.push({a: anchor, f: src.file, i: idx, t: e.title, w: when,
                  p: src.panel, s: src.sectionLabel || src.panel});
+      // Полнотекстовый индекс для поиска (p/search-index.json): тот же
+      // набор работ, что и в ленте, плюс полный текст для поиска по строкам.
+      searchIndex.push({a: anchor, t: e.title, p: src.panel,
+                        s: src.sectionLabel || src.panel, x: e.text});
       if (isSectionNewest) {
         isSectionNewest = false;
         if (when && (!latest || when > latest.when)) {
@@ -587,6 +593,8 @@ async function main() {
   feed.sort((x, y) => (y.w - x.w) || (x.i - y.i));
   fs.writeFileSync(path.join(OUT, 'feed.json'), JSON.stringify(feed), 'utf8');
   console.log('Feed: ' + feed.length + ' entries, newest first');
+  fs.writeFileSync(path.join(OUT, 'search-index.json'), JSON.stringify(searchIndex), 'utf8');
+  console.log('Search index: ' + searchIndex.length + ' entries');
 
   if (latest) {
     console.log('Newest entry: ' + latest.title + '  (' + latest.section + ')');
