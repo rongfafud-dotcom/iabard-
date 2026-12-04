@@ -199,7 +199,7 @@
 
 
     /* TABS */
-    .nav-tabs{display:flex;gap:0;margin-bottom:28px;width:100%;max-width:800px}
+    .nav-tabs{display:flex;gap:0;margin-bottom:10px;width:100%;max-width:800px}
     .nav-tab{flex:1;padding:14px 8px;text-align:center;font-family:'Cormorant Garamond',serif;
               font-size:clamp(0.85rem,1.8vw,1.05rem);font-weight:400;letter-spacing:2px;
               color:rgba(255,255,255,0.95);text-transform:uppercase;
@@ -875,15 +875,21 @@
        потому что шапка-карточка имеет overflow:hidden и обрезала бы его. */
     /* Поля НЕПРОЗРАЧНЫЕ (фон как у списка), с яркой золотой рамкой — чтобы
        читались на фотографии в шапке. Скругление 24px и шрифт — как у .poem-search. */
-    .site-search-wrap{display:flex;justify-content:center;margin-top:16px;width:100%;padding:0 16px}
-    .site-search-box{position:relative;width:100%;max-width:320px}
+    /* Строка поиска под меню — те же 4 колонки, что у .nav-tabs (первая flex:1.4),
+       поле живёт в первой колонке и само совпадает с шириной вкладки «Творчество».
+       Поле НЕ внутри вкладки — поэтому вкладки остаются на одной линии. */
+    .site-search-wrap{display:flex;width:100%;max-width:800px;margin-top:8px}
+    .site-search-col{flex:1;min-width:0}
+    .site-search-col:first-child{flex:1.4}
+    .site-search-box{position:relative;width:100%}
     .site-search-wrap .poem-search,.snav-search-wrap .poem-search{
       background:rgba(14,6,22,0.97);border:1px solid rgba(201,169,110,0.65)}
     .site-search-wrap .poem-search:focus,.snav-search-wrap .poem-search:focus{
       border-color:rgba(201,169,110,0.9)}
     .site-search-wrap .poem-search::placeholder,.snav-search-wrap .poem-search::placeholder{
       color:rgba(201,169,110,0.75)}
-    .site-search-wrap .poem-search{max-width:none;padding-right:44px;border-radius:999px}
+    .site-search-wrap .poem-search{max-width:none;padding:9px 34px 9px 12px;border-radius:999px;font-size:0.95rem}
+    .site-search-wrap .site-search-go{right:4px;font-size:1.1rem;padding:6px}
     .site-search-go{position:absolute;right:6px;top:50%;transform:translateY(-50%);
       background:none;border:none;color:#c9a96e;font-size:1.25rem;line-height:1;
       padding:6px 8px;cursor:pointer;font-family:'Cormorant Garamond',serif}
@@ -910,7 +916,7 @@
       .snav-search-wrap{flex:1 1 100%;order:10;padding:8px 12px 10px}
       .snav-search-wrap .poem-search{font-size:1rem}
       .snav-search-wrap .site-search-go{right:16px}
-      .site-search-wrap{margin-top:12px}
+      .site-search-wrap{margin-top:6px}
     }
 
     /* Поле поиска в шапке — всегда видно, круглое (пилюля, как в Гугле). */
@@ -1019,10 +1025,15 @@
       </div>
     </div>
     <div class="site-search-wrap" id="hero-search-panel">
-      <div class="site-search-box">
-        <input type="search" class="poem-search site-search" placeholder="Поиск" aria-label="Поиск по сайту" autocomplete="off">
-        <button type="button" class="site-search-go" aria-label="Найти">→</button>
+      <div class="site-search-col">
+        <div class="site-search-box">
+          <input type="search" class="poem-search site-search" placeholder="Поиск" aria-label="Поиск по сайту" autocomplete="off">
+          <button type="button" class="site-search-go" aria-label="Найти">→</button>
+        </div>
       </div>
+      <div class="site-search-col" aria-hidden="true"></div>
+      <div class="site-search-col" aria-hidden="true"></div>
+      <div class="site-search-col" aria-hidden="true"></div>
     </div>
   </div>
   <div class="card-bottom">
