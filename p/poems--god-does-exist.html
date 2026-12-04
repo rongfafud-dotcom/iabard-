@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>God does exist — Ипатия Бард</title>
 <link rel="canonical" href="https://iabard.com/#poems--god-does-exist">
-<meta name="description" content="Дьявол прячется или себя он проявляет В каждом из нас когда жить помогает Ведь Бог-отец при жизни сыну не помог Неужто чудо сделать для него не смог?!">
+<meta name="description" content="Дьявол прячется или себя он проявляет В каждом из нас, когда жить помогает! Ведь Бог-отец при жизни Сыну не помог, Неужто чудо сделать для него не смог?!">
 <meta property="og:site_name" content="Ипатия Бард — iabard.com">
 <meta property="og:type" content="article">
 <meta property="og:title" content="God does exist — Ипатия Бард">
-<meta property="og:description" content="Дьявол прячется или себя он проявляет В каждом из нас когда жить помогает Ведь Бог-отец при жизни сыну не помог Неужто чудо сделать для него не смог?!">
+<meta property="og:description" content="Дьявол прячется или себя он проявляет В каждом из нас, когда жить помогает! Ведь Бог-отец при жизни Сыну не помог, Неужто чудо сделать для него не смог?!">
 <meta property="og:url" content="https://iabard.com/#poems--god-does-exist">
 <meta property="og:image" content="https://i.ytimg.com/vi/OUmlHHoJwaI/oardefault.jpg">
 <meta property="og:image:width" content="1080">
@@ -29,7 +29,7 @@
 <meta name="twitter:site" content="@ia_bard">
 <meta name="twitter:creator" content="@ia_bard">
 <meta name="twitter:title" content="God does exist — Ипатия Бард">
-<meta name="twitter:description" content="Дьявол прячется или себя он проявляет В каждом из нас когда жить помогает Ведь Бог-отец при жизни сыну не помог Неужто чудо сделать для него не смог?!">
+<meta name="twitter:description" content="Дьявол прячется или себя он проявляет В каждом из нас, когда жить помогает! Ведь Бог-отец при жизни Сыну не помог, Неужто чудо сделать для него не смог?!">
 <meta name="twitter:image" content="https://i.ytimg.com/vi/OUmlHHoJwaI/oardefault.jpg">
 <style>
 html,body{height:100%}
@@ -42,6 +42,9 @@ a{color:#c9a96e}
 .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;background:rgba(204,0,0,.93);color:#fff;font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.55);pointer-events:none}
 .vtitle{font-size:1.4rem;color:#e8ddd0;margin:0}
 .vsite{font-size:1rem}
+.vbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0}
+.vbtn{display:inline-block;padding:10px 22px;border:1px solid #c9a96e;border-radius:8px;background:transparent;color:#c9a96e;font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:none}
+.vbtn:hover{background:rgba(201,169,110,.12)}
 </style>
 </head>
 <body>
@@ -51,7 +54,25 @@ a{color:#c9a96e}
 <span class="vplay">▶</span>
 </a>
 <p class="vtitle">God does exist</p>
+<p class="vbtns"><button class="vbtn" type="button" onclick="sharePage(this)">Поделиться</button></p>
 <p><a class="vsite" href="/#poems--god-does-exist">Открыть на iabard.com →</a></p>
 </div>
+<script>
+function sharePage(btn){
+  var u = location.href;
+  if (navigator.share) { navigator.share({url: u}); return; }
+  var done = function(){ btn.textContent = 'Скопировано ✓'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(u).then(done, function(){ fallbackCopy(u); done(); });
+  } else { fallbackCopy(u); done(); }
+}
+function fallbackCopy(t){
+  var ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+</script>
 </body>
 </html>
