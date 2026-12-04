@@ -11,9 +11,9 @@
 <meta property="og:title" content="AI Revolution — Ипатия Бард">
 <meta property="og:description" content="AI Revolution">
 <meta property="og:url" content="https://iabard.com/#en--ai-revolution">
-<meta property="og:image" content="https://i.ytimg.com/vi/XvtMNEN12Ew/hqdefault.jpg">
-<meta property="og:image:width" content="480">
-<meta property="og:image:height" content="360">
+<meta property="og:image" content="https://i.ytimg.com/vi/XvtMNEN12Ew/sddefault.jpg">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="480">
 <meta property="og:image:alt" content="AI Revolution — Ипатия Бард">
 <meta property="og:locale" content="en_US">
 <meta property="og:video" content="https://www.youtube-nocookie.com/embed/XvtMNEN12Ew">
@@ -30,7 +30,7 @@
 <meta name="twitter:creator" content="@ia_bard">
 <meta name="twitter:title" content="AI Revolution — Ипатия Бард">
 <meta name="twitter:description" content="AI Revolution">
-<meta name="twitter:image" content="https://i.ytimg.com/vi/XvtMNEN12Ew/hqdefault.jpg">
+<meta name="twitter:image" content="https://i.ytimg.com/vi/XvtMNEN12Ew/sddefault.jpg">
 <style>
 html,body{height:100%}
 body{margin:0;display:flex;align-items:center;justify-content:center;
@@ -42,16 +42,37 @@ a{color:#c9a96e}
 .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;background:rgba(204,0,0,.93);color:#fff;font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.55);pointer-events:none}
 .vtitle{font-size:1.4rem;color:#e8ddd0;margin:0}
 .vsite{font-size:1rem}
+.vbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0}
+.vbtn{display:inline-block;padding:10px 22px;border:1px solid #c9a96e;border-radius:8px;background:transparent;color:#c9a96e;font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:none}
+.vbtn:hover{background:rgba(201,169,110,.12)}
 </style>
 </head>
 <body>
 <div class="vland">
 <a class="vcover" href="https://www.youtube.com/watch?v=XvtMNEN12Ew" aria-label="Смотреть видео">
-<img src="https://i.ytimg.com/vi/XvtMNEN12Ew/hqdefault.jpg" alt="AI Revolution — Ипатия Бард">
+<img src="https://i.ytimg.com/vi/XvtMNEN12Ew/sddefault.jpg" alt="AI Revolution — Ипатия Бард">
 <span class="vplay">▶</span>
 </a>
 <p class="vtitle">AI Revolution</p>
+<p class="vbtns"><button class="vbtn" type="button" onclick="sharePage(this)">Поделиться</button></p>
 <p><a class="vsite" href="/#en--ai-revolution">Открыть на iabard.com →</a></p>
 </div>
+<script>
+function sharePage(btn){
+  var u = location.href;
+  if (navigator.share) { navigator.share({url: u}); return; }
+  var done = function(){ btn.textContent = 'Скопировано ✓'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(u).then(done, function(){ fallbackCopy(u); done(); });
+  } else { fallbackCopy(u); done(); }
+}
+function fallbackCopy(t){
+  var ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+</script>
 </body>
 </html>
