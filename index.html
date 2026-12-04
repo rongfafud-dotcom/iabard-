@@ -906,8 +906,6 @@
     .site-search-item .ss-title{display:block;font-size:1.05rem;letter-spacing:0.5px;line-height:1.3}
     .site-search-item .ss-sec{display:block;font-size:0.78rem;color:rgba(201,169,110,0.75);
       letter-spacing:2px;text-transform:uppercase;margin-top:2px}
-    .site-search-item .ss-line{display:block;font-size:0.88rem;color:rgba(253,246,238,0.62);
-      font-style:italic;line-height:1.35;margin-top:2px}
     .site-search-empty{padding:12px 16px;color:rgba(253,246,238,0.6);
       font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem}
     /* Поиск в липком меню: справа от кнопок на десктопе, отдельной строкой на телефоне */
@@ -2185,7 +2183,7 @@ function openFromHash(){
 }
 function _openAnchor(panelId,h){
   switchTab(panelId,_tabBtnFor(panelId));
-  var tries=0,stalled=0,seenActive=false;
+  var tries=0;
   (function poll(){
     var el=document.getElementById(h);
     if(el){
@@ -2194,43 +2192,7 @@ function _openAnchor(panelId,h){
       // looked helpful but cost the reader the full screen: the press then
       // landed on YouTube's own button, outside this page, and nothing could
       // ask for fullscreen. The cover stays, so one press does both.
-      return;
-    }
-    var panel=document.getElementById(panelId);
-    var before=panel?panel.querySelectorAll('.novinka-card').length:0;
-    var loaded=false;
-    if(panel){
-      // Догружаем ленту, пока цель не появится: сначала всё разом, если
-      // у списка есть _loadAll (список стихов), иначе — порцией через
-      // кнопку «Загрузить следующие» (тот же механизм, что у кнопки).
-      var lists=panel.querySelectorAll('[id$="-list"]');
-      for(var i=0;i<lists.length;i++){
-        if(typeof lists[i]._loadAll==='function'){lists[i]._loadAll();loaded=true;break;}
-      }
-      if(!loaded){
-        var btn=panel.querySelector('.poems-load-more');
-        if(btn){btn.click();loaded=true;}
-      }
-    }
-    // Догрузка сработала, только если карточек стало больше (иначе это
-    // пустой вызов _loadAll по уже загруженному списку).
-    var now=panel?panel.querySelectorAll('.novinka-card').length:0;
-    if(now>0||loaded)seenActive=true;
-    if(now>before){stalled=0;}
-    // Простой засчитываем, только когда список уже начал грузиться: пока
-    // идёт первичная загрузка (карточек ещё нет), не откатываемся наверх.
-    else if(seenActive&&++stalled>=40){
-      // Лента догружена полностью, а цели нет (нет такой работы) —
-      // откатываемся наверх, к шапке, а не остаёмся на первой карточке.
-      _panelScrollRun++;
-      window.scrollTo({top:0,behavior:'auto'});
-      return;
-    }
-    if(++tries<100){setTimeout(poll,120);}
-    else{
-      _panelScrollRun++;
-      window.scrollTo({top:0,behavior:'auto'});
-    }
+    } else if(++tries<40){setTimeout(poll,120);}
   })();
 }
 function escLink(s){return String(s).split(/(https?:\/\/[^\s<>"]+)/).map(function(p,i){return i%2===1?'<a href="'+esc(p)+'" target="_blank" rel="noopener noreferrer" style="color:#c9a96e;text-decoration:underline;word-break:break-all">'+esc(p)+'</a>':esc(p);}).join('');}
@@ -3642,15 +3604,12 @@ document.getElementById('poem-search').addEventListener('input',function(){
 });
 
 /* ── SITE SEARCH: строка в шапке и в липком меню ──
-   Индекс — p/search-index.json (456 работ: стихи, сказки, Songs EN, Зодиак,
-   лирика, молитвы; t — название, a — якорь, p — раздел, s — подпись раздела,
-   x — полный текст для поиска по строкам) плюс 9 книг статическим списком.
-   Полнотекстовый поиск, регистронезависимый: совпадения по названию
-   первыми, затем по тексту; у совпадений по тексту под названием
-   показывается строка-совпадение. Клик по результату — карточка на сайте:
-   раздел переключается, недостающие карточки догружаются кнопкой
-   «Загрузить следующие», затем скролл к карточке; если карточка не нашлась —
-   открывается страница работы p/<anchor>.html. */
+   Индекс — p/feed.json (456 работ: стихи, сказки, Songs EN, Зодиак, лирика,
+   молитвы; t — название, a — якорь, p — раздел, s — подпись раздела) плюс
+   9 книг статическим списком. Поиск по названию, регистронезависимый.
+   Клик по результату — карточка на сайте: раздел переключается, недостающие
+   карточки догружаются кнопкой «Загрузить следующие», затем скролл к карточке;
+   если карточка не нашлась — открывается страница работы p/<anchor>.html. */
 var _siteSearchIndex=null,_siteSearchLoading=null;
 var _SITE_SEARCH_BOOKS=[
   {a:'book-soavtor',t:'Соавтор жизни',p:'books',s:'Книги'},
@@ -3666,11 +3625,11 @@ var _SITE_SEARCH_BOOKS=[
 function _loadSiteSearchIndex(){
   if(_siteSearchIndex)return Promise.resolve(_siteSearchIndex);
   if(_siteSearchLoading)return _siteSearchLoading;
-  _siteSearchLoading=fetch('p/search-index.json?v='+Math.floor(Date.now()/60000))
-    .then(function(r){if(!r.ok)throw new Error('search-index');return r.json();})
-    .then(function(idx){
-      _siteSearchIndex=idx.map(function(e){return {a:e.a,t:e.t,p:e.p,s:e.s||'',x:e.x||''};})
-        .concat(_SITE_SEARCH_BOOKS.map(function(b){return {a:b.a,t:b.t,p:b.p,s:b.s,x:''};}));
+  _siteSearchLoading=fetch('p/feed.json?v='+Math.floor(Date.now()/60000))
+    .then(function(r){if(!r.ok)throw new Error('feed');return r.json();})
+    .then(function(feed){
+      _siteSearchIndex=feed.map(function(e){return {a:e.a,t:e.t,p:e.p,s:e.s||''};})
+        .concat(_SITE_SEARCH_BOOKS);
       return _siteSearchIndex;
     })
     .catch(function(){_siteSearchLoading=null;return null;});
@@ -3694,19 +3653,6 @@ function _goSearchAnchor(panelId,anchor){
     if(++tries<100){setTimeout(poll,80);return;}
     location.href=_siteBase()+'p/'+anchor+'.html';
   })();
-}
-/** Первая строка текста, где встретилось искомое (не строка заголовка). */
-function _searchSnippet(e,needle){
-  var lines=(e.x||'').split('\n');
-  var title=(e.t||'').trim();
-  for(var i=0;i<lines.length;i++){
-    var ln=lines[i].trim();
-    if(!ln||ln.toLowerCase().indexOf(needle)===-1)continue;
-    if(ln===title)continue;
-    if(ln.length>90)ln=ln.slice(0,87).replace(/\s+\S*$/,'')+'…';
-    return ln;
-  }
-  return '';
 }
 (function(){
   // Список один на оба поля; создаётся скриптом, а не разметкой, потому что
@@ -3741,14 +3687,7 @@ function _searchSnippet(e,needle){
         drop.classList.add('open');place();return;
       }
       var needle=q.toLowerCase();
-      // Совпадения по названию — первыми, затем по тексту (по любым строкам).
-      var titleHits=[],textHits=[];
-      for(var i=0;i<idx.length;i++){
-        var e=idx[i];
-        if(e.t.toLowerCase().indexOf(needle)!==-1){titleHits.push(e);}
-        else if(e.x&&e.x.toLowerCase().indexOf(needle)!==-1){textHits.push(e);}
-      }
-      var hits=titleHits.concat(textHits).slice(0,8);
+      var hits=idx.filter(function(e){return e.t.toLowerCase().indexOf(needle)!==-1;}).slice(0,8);
       current=hits;active=-1;
       drop.innerHTML='';
       if(!hits.length){
@@ -3758,18 +3697,8 @@ function _searchSnippet(e,needle){
           var b=document.createElement('button');
           b.type='button';b.className='site-search-item';b.setAttribute('role','option');
           var t=document.createElement('span');t.className='ss-title';t.textContent=e.t;
-          b.appendChild(t);
-          if(titleHits.indexOf(e)===-1){
-            // Совпадение по тексту, а не по названию: показываем под
-            // названием строку, где встретилось искомое (как в Notes).
-            var sn=_searchSnippet(e,needle);
-            if(sn){
-              var ln=document.createElement('span');ln.className='ss-line';ln.textContent='«'+sn+'»';
-              b.appendChild(ln);
-            }
-          }
           var s=document.createElement('span');s.className='ss-sec';s.textContent=e.s||'';
-          b.appendChild(s);
+          b.appendChild(t);b.appendChild(s);
           b.addEventListener('mousedown',function(ev){ev.preventDefault();});
           b.addEventListener('click',function(){var v=e.t;close();input.value=v;input.blur();_siteSearchGo(e);});
           drop.appendChild(b);
