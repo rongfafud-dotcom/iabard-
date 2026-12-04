@@ -908,12 +908,13 @@
       letter-spacing:2px;text-transform:uppercase;margin-top:2px}
     .site-search-empty{padding:12px 16px;color:rgba(253,246,238,0.6);
       font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem}
-    /* Поиск в липком меню: справа от кнопок на десктопе, отдельной строкой на телефоне */
+    /* Поиск в липком меню: справа от кнопок; на телефоне — тоже компактным,
+       не на всю ширину (поле на всю ширину выглядело огромным на весь экран) */
     .snav-search-wrap{position:relative;display:flex;align-items:center;flex:0 1 210px;min-width:0;padding:0 10px}
     .snav-search-wrap .poem-search{width:100%;padding:7px 36px 7px 14px;font-size:0.95rem}
     .snav-search-wrap .site-search-go{right:14px}
     @media(max-width:640px){
-      .snav-search-wrap{flex:1 1 100%;order:10;padding:8px 12px 10px}
+      .snav-search-wrap{flex:0 1 160px;order:0;padding:0 6px}
       .snav-search-wrap .poem-search{font-size:1rem}
       .snav-search-wrap .site-search-go{right:16px}
       .site-search-wrap{margin-top:6px}
@@ -2192,7 +2193,26 @@ function _openAnchor(panelId,h){
       // looked helpful but cost the reader the full screen: the press then
       // landed on YouTube's own button, outside this page, and nothing could
       // ask for fullscreen. The cover stays, so one press does both.
-    } else if(++tries<40){setTimeout(poll,120);}
+      return;
+    }
+    var panel=document.getElementById(panelId);
+    var btn=panel?panel.querySelector('.poems-load-more'):null;
+    var cards=panel?panel.querySelectorAll('.novinka-card').length:0;
+    if(btn){
+      // Load strictly ONE batch per iteration (one click on
+      // «Загрузить следующие»), then let the layout settle before the next
+      // check. Never _loadAll and never a fast loop here: loading everything
+      // at once made the scroll land at a random place.
+      btn.click();
+      if(++tries<120){setTimeout(poll,400);return;}
+    } else if(cards===0){
+      // First batch still loading — wait, do not give up yet.
+      if(++tries<40){setTimeout(poll,300);return;}
+    }
+    // All batches loaded (or waited long enough) and the target is absent:
+    // back to the top header instead of staying on the first card.
+    _panelScrollRun++;
+    window.scrollTo(0,0);
   })();
 }
 function escLink(s){return String(s).split(/(https?:\/\/[^\s<>"]+)/).map(function(p,i){return i%2===1?'<a href="'+esc(p)+'" target="_blank" rel="noopener noreferrer" style="color:#c9a96e;text-decoration:underline;word-break:break-all">'+esc(p)+'</a>':esc(p);}).join('');}
