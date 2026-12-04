@@ -838,7 +838,7 @@
     /* The nav must never set the page's width: its labels do not wrap, and a
        flex item will not shrink past its content unless min-width is cleared,
        so a too-wide row was zooming the whole site out on a phone. */
-    #sticky-nav{max-width:100%;justify-content:space-evenly}
+    #sticky-nav{max-width:100%;justify-content:space-evenly;flex-wrap:wrap}
     /* Equal thirds gave the longest label the same room as the shortest, so
        Творчество clipped while Shop had space to spare. Size each to its own
        label instead; min-width cleared so the row can still shrink to fit. */
@@ -869,6 +869,33 @@
         transition:border-color 0.2s;-webkit-appearance:none}
     .poem-search:focus{border-color:rgba(201,169,110,0.6)}
     .poem-search::placeholder{color:rgba(201,169,110,0.38)}
+
+    /* SITE SEARCH (header) — виден всегда: под вкладками в шапке и в липком меню.
+       Выпадающий список один на оба поля: он лежит в body (position:fixed),
+       потому что шапка-карточка имеет overflow:hidden и обрезала бы его. */
+    .site-search-wrap{display:flex;justify-content:center;margin-top:16px;width:100%}
+    #site-search-drop{position:fixed;z-index:2000;display:none;max-height:320px;overflow-y:auto;
+      background:rgba(14,6,22,0.97);border:1px solid rgba(201,169,110,0.35);border-radius:12px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.55);text-align:left;-webkit-overflow-scrolling:touch}
+    #site-search-drop.open{display:block}
+    .site-search-item{display:block;width:100%;text-align:left;background:none;border:none;
+      border-bottom:1px solid rgba(201,169,110,0.12);padding:10px 16px;cursor:pointer;
+      font-family:'Cormorant Garamond',serif;color:rgba(253,246,238,0.92)}
+    .site-search-item:last-child{border-bottom:none}
+    .site-search-item:hover,.site-search-item.ss-active{background:rgba(201,169,110,0.12)}
+    .site-search-item .ss-title{display:block;font-size:1.05rem;letter-spacing:0.5px;line-height:1.3}
+    .site-search-item .ss-sec{display:block;font-size:0.78rem;color:rgba(201,169,110,0.75);
+      letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+    .site-search-empty{padding:12px 16px;color:rgba(253,246,238,0.6);
+      font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem}
+    /* Поиск в липком меню: справа от кнопок на десктопе, отдельной строкой на телефоне */
+    .snav-search-wrap{position:relative;display:flex;align-items:center;flex:0 1 210px;min-width:0;padding:0 10px}
+    .snav-search-wrap .poem-search{width:100%;padding:7px 14px;font-size:0.95rem}
+    @media(max-width:640px){
+      .snav-search-wrap{flex:1 1 100%;order:10;padding:8px 12px 10px}
+      .snav-search-wrap .poem-search{font-size:1rem}
+      .site-search-wrap{margin-top:12px}
+    }
 
     /* FOCUS-VISIBLE — keyboard nav accessibility */
     :focus-visible{outline:2px solid rgba(201,169,110,0.7);outline-offset:3px;border-radius:3px}
@@ -920,6 +947,9 @@
   <div class="snav-wrap snav-wrap--nodrop">
     <button class="snav-btn" data-panels="author" onclick="switchTab('author',this)">Ия Бард</button>
   </div>
+  <div class="snav-search-wrap">
+    <input type="search" class="poem-search site-search" placeholder="Поиск…" aria-label="Поиск по сайту" autocomplete="off">
+  </div>
 </nav>
 
 <!-- ═══ HERO ═══ -->
@@ -968,6 +998,9 @@
       <div class="nav-tab-wrap nav-tab-wrap--nodrop">
         <button class="nav-tab" role="tab" aria-selected="false" aria-controls="author" id="tab-author" onclick="switchTab('author',this)">Ия Бард</button>
       </div>
+    </div>
+    <div class="site-search-wrap">
+      <input type="search" class="poem-search site-search" placeholder="Найти произведение…" aria-label="Поиск по сайту" autocomplete="off">
     </div>
   </div>
   <div class="card-bottom">
@@ -3536,6 +3569,138 @@ document.getElementById('poem-search').addEventListener('input',function(){
     if(nf)nf.style.display=(q&&!found)?'block':'none';
   },200);
 });
+
+/* ── SITE SEARCH: строка в шапке и в липком меню ──
+   Индекс — p/feed.json (456 работ: стихи, сказки, Songs EN, Зодиак, лирика,
+   молитвы; t — название, a — якорь, p — раздел, s — подпись раздела) плюс
+   9 книг статическим списком. Поиск по названию, регистронезависимый.
+   Клик по результату — карточка на сайте: раздел переключается, недостающие
+   карточки догружаются кнопкой «Загрузить следующие», затем скролл к карточке;
+   если карточка не нашлась — открывается страница работы p/<anchor>.html. */
+var _siteSearchIndex=null,_siteSearchLoading=null;
+var _SITE_SEARCH_BOOKS=[
+  {a:'book-soavtor',t:'Соавтор жизни',p:'books',s:'Книги'},
+  {a:'book-dom',t:'Дом',p:'books',s:'Книги'},
+  {a:'book-schastie',t:'Женское счастье',p:'books',s:'Книги'},
+  {a:'book-zapiski1',t:'Записки из палаты № 6 — Книга 1',p:'books',s:'Книги'},
+  {a:'book-zapiski2',t:'Записки из палаты № 6 — Книга 2',p:'books',s:'Книги'},
+  {a:'book-citadel1',t:'Моя Цитадель — Книга 1',p:'books',s:'Книги'},
+  {a:'book-citadel2',t:'Моя Цитадель — Книга 2',p:'books',s:'Книги'},
+  {a:'book-citadel3',t:'Моя Цитадель — Книга 3',p:'books',s:'Книги'},
+  {a:'book-lila',t:'Лила',p:'books',s:'Книги'}
+];
+function _loadSiteSearchIndex(){
+  if(_siteSearchIndex)return Promise.resolve(_siteSearchIndex);
+  if(_siteSearchLoading)return _siteSearchLoading;
+  _siteSearchLoading=fetch('p/feed.json?v='+Math.floor(Date.now()/60000))
+    .then(function(r){if(!r.ok)throw new Error('feed');return r.json();})
+    .then(function(feed){
+      _siteSearchIndex=feed.map(function(e){return {a:e.a,t:e.t,p:e.p,s:e.s||''};})
+        .concat(_SITE_SEARCH_BOOKS);
+      return _siteSearchIndex;
+    })
+    .catch(function(){_siteSearchLoading=null;return null;});
+  return _siteSearchLoading;
+}
+function _siteSearchGo(entry){
+  if(!entry)return;
+  if(entry.p==='books'){goBook(entry.a);return;}
+  if(history.replaceState){try{history.replaceState(null,'','#'+entry.a);}catch(e){}}
+  _goSearchAnchor(entry.p,entry.a);
+}
+function _goSearchAnchor(panelId,anchor){
+  switchTab(panelId,_tabBtnFor(panelId));
+  var tries=0;
+  (function poll(){
+    var el=document.getElementById(anchor);
+    if(el){setTimeout(function(){_scrollToAnchor(el);},220);return;}
+    var panel=document.getElementById(panelId);
+    var btn=panel?panel.querySelector('.poems-load-more'):null;
+    if(btn){btn.click();}
+    if(++tries<100){setTimeout(poll,80);return;}
+    location.href=_siteBase()+'p/'+anchor+'.html';
+  })();
+}
+(function(){
+  // Список один на оба поля; создаётся скриптом, а не разметкой, потому что
+  // скрипт выполняется при разборе страницы раньше любого div после него.
+  var drop=document.getElementById('site-search-drop');
+  if(!drop){
+    drop=document.createElement('div');
+    drop.id='site-search-drop';drop.setAttribute('role','listbox');
+    drop.setAttribute('aria-label','Результаты поиска');
+    document.body.appendChild(drop);
+  }
+  var activeInput=null,active=-1,current=[];
+  function close(){drop.classList.remove('open');drop.innerHTML='';active=-1;current=[];activeInput=null;}
+  function place(){
+    if(!activeInput||!drop.classList.contains('open'))return;
+    var r=activeInput.getBoundingClientRect();
+    if(r.bottom<0||r.top>window.innerHeight){close();return;}
+    var w=Math.max(r.width,260);
+    w=Math.min(w,window.innerWidth-16);
+    drop.style.width=w+'px';
+    drop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+    drop.style.top=(r.bottom+6)+'px';
+  }
+  function render(input){
+    var q=input.value.trim();
+    if(q.length<2){close();return;}
+    activeInput=input;
+    _loadSiteSearchIndex().then(function(idx){
+      if(activeInput!==input)return;
+      if(!idx){
+        drop.innerHTML='<div class="site-search-empty">Поиск сейчас недоступен</div>';
+        drop.classList.add('open');place();return;
+      }
+      var needle=q.toLowerCase();
+      var hits=idx.filter(function(e){return e.t.toLowerCase().indexOf(needle)!==-1;}).slice(0,8);
+      current=hits;active=-1;
+      drop.innerHTML='';
+      if(!hits.length){
+        drop.innerHTML='<div class="site-search-empty">Ничего не найдено</div>';
+      }else{
+        hits.forEach(function(e){
+          var b=document.createElement('button');
+          b.type='button';b.className='site-search-item';b.setAttribute('role','option');
+          var t=document.createElement('span');t.className='ss-title';t.textContent=e.t;
+          var s=document.createElement('span');s.className='ss-sec';s.textContent=e.s||'';
+          b.appendChild(t);b.appendChild(s);
+          b.addEventListener('mousedown',function(ev){ev.preventDefault();});
+          b.addEventListener('click',function(){var v=e.t;close();input.value=v;input.blur();_siteSearchGo(e);});
+          drop.appendChild(b);
+        });
+      }
+      drop.classList.add('open');place();
+    });
+  }
+  function move(d){
+    var items=drop.querySelectorAll('.site-search-item');
+    if(!items.length)return;
+    active=Math.max(0,Math.min(active+d,items.length-1));
+    items.forEach(function(it,i){it.classList.toggle('ss-active',i===active);});
+    if(items[active])items[active].scrollIntoView({block:'nearest'});
+  }
+  document.querySelectorAll('.site-search').forEach(function(input){
+    input.addEventListener('input',function(){render(input);});
+    input.addEventListener('focus',function(){if(input.value.trim().length>=2)render(input);});
+    input.addEventListener('keydown',function(ev){
+      if(ev.key==='Escape'){close();input.blur();}
+      else if(ev.key==='ArrowDown'){ev.preventDefault();if(!drop.classList.contains('open')){render(input);}else move(1);}
+      else if(ev.key==='ArrowUp'){ev.preventDefault();move(-1);}
+      else if(ev.key==='Enter'){
+        ev.preventDefault();
+        var e=active>=0?current[active]:current[0];
+        if(e){var v=e.t;close();input.value=v;input.blur();_siteSearchGo(e);}
+      }
+    });
+  });
+  document.addEventListener('click',function(ev){
+    if(drop.classList.contains('open')&&activeInput&&!drop.contains(ev.target)&&ev.target!==activeInput)close();
+  });
+  window.addEventListener('scroll',function(){if(drop.classList.contains('open'))place();},{passive:true});
+  window.addEventListener('resize',function(){if(drop.classList.contains('open'))place();});
+})();
 </script>
 </body>
 </html>
