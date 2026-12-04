@@ -176,6 +176,12 @@ function parseEntry(raw, style) {
   const vidTag = raw.match(/^[ \t]*#\s*video:\s*(.+)$/mi);
   if (vidTag) localVid = vidTag[1].trim();
 
+  // Download link: "# download: <url>" — shown as a «Скачать» button on the
+  // entry's share page (p/<anchor>.html) and on the main-site card.
+  let download = null;
+  const dlTag = raw.match(/^[ \t]*#\s*download:\s*(.+)$/mi);
+  if (dlTag) download = dlTag[1].trim();
+
   let body = raw.replace(/^[ \t]*#[^\n]*$/gm, '').trim();
   if (!yt) {
     const bare = body.match(/^(https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)\S*)$/m);
@@ -217,7 +223,7 @@ function parseEntry(raw, style) {
   const cardLines = srcLines.slice(0, 6);
 
   return {title, desc, lines: cardLines, yt: ytId(yt), isShort: /youtube\.com\/shorts\//.test(yt || ''),
-          image: images[0] || null, hasAudio: audio.length > 0, localVid};
+          image: images[0] || null, hasAudio: audio.length > 0, localVid, download};
 }
 
 function page(a) {
@@ -230,6 +236,11 @@ function page(a) {
   const ytUrl = a.yt ? (a.isShort ? 'https://www.youtube.com/shorts/' + a.yt
                                   : 'https://www.youtube.com/watch?v=' + a.yt) : null;
   const go = '/#' + a.anchor;
+  // Кнопки под заголовком (её решение 04.12.2026): «Скачать» — только когда
+  // у записи есть # download:, «Поделиться» — всегда, копирует ссылку на
+  // эту страницу (или вызывает navigator.share, где он есть).
+  const btns = (a.download ? `<a class="vbtn" href="${esc(a.download)}" download>Скачать</a>` : '') +
+    `<button class="vbtn" type="button" onclick="sharePage(this)">Поделиться</button>`;
   const body = ytUrl ? `
 <div class="vland">
 <a class="vcover" href="${esc(ytUrl)}" aria-label="Смотреть видео">
@@ -237,10 +248,12 @@ function page(a) {
 <span class="vplay">▶</span>
 </a>
 <p class="vtitle">${esc(a.title)}</p>
+<p class="vbtns">${btns}</p>
 <p><a class="vsite" href="${esc(go)}">Открыть на iabard.com →</a></p>
 </div>` : `
 <div>
 <p>${esc(a.title)}</p>
+<p class="vbtns">${btns}</p>
 <p><a href="${esc(go)}">Открыть на iabard.com →</a></p>
 </div>
 <script>location.replace(${JSON.stringify(go)});</script>`;
@@ -288,13 +301,70 @@ a{color:#c9a96e}
 .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;background:rgba(204,0,0,.93);color:#fff;font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.55);pointer-events:none}
 .vtitle{font-size:1.4rem;color:#e8ddd0;margin:0}
 .vsite{font-size:1rem}
+.vbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0}
+.vbtn{display:inline-block;padding:10px 22px;border:1px solid #c9a96e;border-radius:8px;background:transparent;color:#c9a96e;font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:none}
+.vbtn:hover{background:rgba(201,169,110,.12)}
 </style>
 </head>
 <body>${body}
+<script>
+function sharePage(btn){
+  var u = location.href;
+  if (navigator.share) { navigator.share({url: u}); return; }
+  var done = function(){ btn.textContent = 'Скопировано ✓'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(u).then(done, function(){ fallbackCopy(u); done(); });
+  } else { fallbackCopy(u); done(); }
+}
+function fallbackCopy(t){
+  var ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+</script>
 </body>
 </html>
 `;
 }
+
+// Книги (вкладка «Книги» в index.html): у каждой своя страница-превью
+// p/book-<slug>.html с обложкой, чтобы при пересылке ссылки на книгу
+// в превью показывалась обложка, а не главная страница сайта.
+// Обложки — BookBaby CDN, все 478x718 (замерено 28.11.2026).
+// Книги НЕ попадают в feed.json (это не лента стихов), только в manifest
+// (index.json) и sitemap. Страницы переживают пересборку, потому что
+// генерируются здесь же, а не кладутся вручную в p/.
+const BOOKS = [
+  {anchor: 'book-soavtor', title: 'Соавтор жизни',
+   desc: '«Соавтор жизни» — книга про тебя. Если ты веришь в Бога и Творца и готов познать себя сполна — стихи читай и слушай сам себя!',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90112795&abOnly=False'},
+  {anchor: 'book-dom', title: 'Дом',
+   desc: '«Дом» — книга о Боге-Творце и о планете нашей — Земле. Книга о людях, сынах тех двоих…',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90101973&abOnly=False'},
+  {anchor: 'book-schastie', title: 'Женское счастье',
+   desc: 'Где скрывается женское счастье и в каких обитает местах? В этой книге есть к жизни лайфхаки — всё написано кратко в стихах.',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90098468&abOnly=False'},
+  {anchor: 'book-zapiski2', title: 'Записки из палаты № 6',
+   desc: '«Записки из палаты № 6» — духовная поэзия, безумной эзотерики полна!',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90095238&abOnly=False'},
+  {anchor: 'book-zapiski1', title: 'Записки из палаты № 6',
+   desc: '«Записки из палаты № 6» — духовная поэзия, безумной эзотерики полна!',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90095237&abOnly=False'},
+  {anchor: 'book-citadel3', title: 'Моя Цитадель',
+   desc: '«Моя цитадель» — сборник поэзии для тех, кто в духовный отправился путь.',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90091443&abOnly=False'},
+  {anchor: 'book-citadel2', title: 'Моя Цитадель',
+   desc: '«Моя цитадель» — сборник поэзии для тех, кто в духовный отправился путь.',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90091439&abOnly=False'},
+  {anchor: 'book-citadel1', title: 'Моя Цитадель',
+   desc: '«Моя цитадель» — сборник поэзии для тех, кто в духовный отправился путь.',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90091438&abOnly=False'},
+  {anchor: 'book-lila', title: 'Лила',
+   desc: '«Лила» — беседа с Высшим Я! Энергия и жизнь она! Мудрость Востока!',
+   image: 'https://store.bookbaby.com/images/OnePageBookCoverImage.jpg?BookID=BK90084106&abOnly=False'},
+];
 
 async function main() {
   const sources = [
@@ -371,7 +441,7 @@ async function main() {
       fs.writeFileSync(path.join(OUT, anchor + '.html'),
         page({anchor, title: e.title, desc: e.desc || 'Ипатия Бард — стихи и духовная поэзия',
               image, imgW, imgH, yt: e.yt || null, isShort: !!e.isShort,
-              lang: src.lang, locale: src.locale}), 'utf8');
+              lang: src.lang, locale: src.locale, download: e.download || null}), 'utf8');
       manifest.push({anchor, title: e.title, yt: e.yt || null, image});
 
       // A clip keeps its YouTube frame; the card is for entries without one.
@@ -389,6 +459,17 @@ async function main() {
         }
       }
     }
+  }
+
+  // Книги: страница-превью p/book-<slug>.html с обложкой. Без yt —
+  // page() даёт JS-редирект на /#book-<slug>, а краулер превью читает
+  // og-теги с обложкой. В feed не добавляем (книги — не лента стихов).
+  for (const b of BOOKS) {
+    fs.writeFileSync(path.join(OUT, b.anchor + '.html'),
+      page({anchor: b.anchor, title: b.title, desc: b.desc,
+            image: b.image, imgW: 478, imgH: 718, yt: null, isShort: false,
+            lang: 'ru', locale: 'ru_RU'}), 'utf8');
+    manifest.push({anchor: b.anchor, title: b.title, yt: null, image: b.image});
   }
 
   fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(manifest, null, 1), 'utf8');
