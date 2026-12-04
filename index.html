@@ -913,6 +913,24 @@
       .site-search-wrap{margin-top:12px}
     }
 
+    /* КНОПКА ПОИСКА В ШАПКЕ — того же размера, что вкладка «Творчество»,
+       прямо под ней. Поле ввода скрыто, пока не нажать кнопку. */
+    .nav-tab-stack{position:relative;display:flex;flex-direction:column;align-items:flex-start}
+    .nav-tab-row{display:flex;align-items:stretch}
+    .nav-search-btn{width:calc(100% - 22px);margin-top:8px;padding:14px 8px;
+      display:flex;align-items:center;justify-content:center;gap:6px;
+      font-family:'Cormorant Garamond',serif;font-size:clamp(0.85rem,1.8vw,1.05rem);
+      font-weight:400;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;
+      color:rgba(255,255,255,0.95);background:rgba(14,6,22,0.97);
+      border:1px solid rgba(201,169,110,0.65);border-radius:8px;cursor:pointer;
+      transition:color 0.2s,border-color 0.2s}
+    .nav-search-btn svg{width:13px;height:13px;flex-shrink:0}
+    .nav-search-btn:hover,.nav-search-btn[aria-expanded="true"]{color:var(--gold);border-color:var(--gold)}
+    .site-search-wrap[hidden]{display:none}
+    @media(max-width:520px){
+      .nav-search-btn{font-size:0.72rem;letter-spacing:1px;padding:12px 6px}
+    }
+
     /* FOCUS-VISIBLE — keyboard nav accessibility */
     :focus-visible{outline:2px solid rgba(201,169,110,0.7);outline-offset:3px;border-radius:3px}
     button:focus:not(:focus-visible),a:focus:not(:focus-visible),
@@ -976,13 +994,18 @@
     <p class="name-sub">Hypatia Bard / Ипа́тия Бард</p>
     <div class="nav-tabs" role="tablist" aria-label="Разделы сайта">
       <div class="nav-tab-wrap">
-        <button class="nav-tab active" role="tab" aria-selected="true" aria-controls="feed" id="tab-creative" onclick="switchTab('feed',this)">Творчество</button>
-        <button class="nav-drop-btn" onclick="toggleDrop(event,'drop-creative')" aria-label="Открыть меню творчества">▾</button>
-        <div class="nav-dropmenu" id="drop-creative">
-          <button data-secid="poems" onclick="goCreative('poems')">Поэзия</button>
-          <button data-secid="tales" onclick="goCreative('tales')">Сказки</button>
-          <button data-secid="novosti" onclick="goCreative('novosti')">Зодиак</button>
-          <button data-secid="poetry-en" onclick="goCreative('poetry-en')">Songs EN</button>
+        <div class="nav-tab-stack">
+          <div class="nav-tab-row">
+            <button class="nav-tab active" role="tab" aria-selected="true" aria-controls="feed" id="tab-creative" onclick="switchTab('feed',this)">Творчество</button>
+            <button class="nav-drop-btn" onclick="toggleDrop(event,'drop-creative')" aria-label="Открыть меню творчества">▾</button>
+          </div>
+          <button type="button" class="nav-search-btn" id="hero-search-btn" aria-expanded="false" aria-controls="hero-search-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>Поиск</button>
+          <div class="nav-dropmenu" id="drop-creative">
+            <button data-secid="poems" onclick="goCreative('poems')">Поэзия</button>
+            <button data-secid="tales" onclick="goCreative('tales')">Сказки</button>
+            <button data-secid="novosti" onclick="goCreative('novosti')">Зодиак</button>
+            <button data-secid="poetry-en" onclick="goCreative('poetry-en')">Songs EN</button>
+          </div>
         </div>
       </div>
       <div class="nav-tab-wrap">
@@ -1016,7 +1039,7 @@
         <button class="nav-tab" role="tab" aria-selected="false" aria-controls="author" id="tab-author" onclick="switchTab('author',this)">Ия Бард</button>
       </div>
     </div>
-    <div class="site-search-wrap">
+    <div class="site-search-wrap" id="hero-search-panel" hidden>
       <div class="site-search-box">
         <input type="search" class="poem-search site-search" placeholder="Найти произведение…" aria-label="Поиск по сайту" autocomplete="off">
         <button type="button" class="site-search-go" aria-label="Найти">→</button>
@@ -3731,6 +3754,27 @@ function _goSearchAnchor(panelId,anchor){
   });
   window.addEventListener('scroll',function(){if(drop.classList.contains('open'))place();},{passive:true});
   window.addEventListener('resize',function(){if(drop.classList.contains('open'))place();});
+})();
+// Кнопка поиска под «Творчеством»: показать/скрыть поле ввода.
+(function(){
+  var btn=document.getElementById('hero-search-btn');
+  var panel=document.getElementById('hero-search-panel');
+  if(!btn||!panel)return;
+  var input=panel.querySelector('.site-search');
+  var drop=document.getElementById('site-search-drop');
+  function open(){if(typeof closeDrop==='function')closeDrop();panel.hidden=false;btn.setAttribute('aria-expanded','true');if(input)input.focus();}
+  function close(){panel.hidden=true;btn.setAttribute('aria-expanded','false');if(input)input.blur();}
+  btn.addEventListener('click',function(){if(panel.hidden){open();}else{close();}});
+  // Выбор результата или Enter с открытым списком — навигация, панель закрыть.
+  document.addEventListener('click',function(ev){
+    if(ev.target.closest&&ev.target.closest('.site-search-item'))close();
+  });
+  if(input){
+    input.addEventListener('keydown',function(ev){
+      if(ev.key==='Escape'){close();}
+      else if(ev.key==='Enter'&&drop&&drop.classList.contains('open')){setTimeout(close,60);}
+    });
+  }
 })();
 </script>
 </body>
