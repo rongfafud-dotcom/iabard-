@@ -207,8 +207,27 @@ function parseEntry(raw, style) {
     title = (stanzas[0].split('\n')[0] || '').trim();
     rest = stanzas.slice(1);
   }
+  const titleHashM = title.match(/((?:\s+#\S+)+)$/);
+  const titleHashTag = titleHashM ? titleHashM[1].trim() : null;
   title = title.replace(/((?:\s+#\S+)+)$/, '').trim();
   if (!title) return null;
+
+  // Текст для кнопки «Копировать» — то же, что копирует Copy на сайте
+  // (copyCardLink в index.html): название (+ подзаголовок в скобках или
+  // хэштег, как первый .poem-subtitle) и полный текст стихотворения.
+  // Подзаголовок — только когда вторая строка заголовка начинается с '('.
+  const firstLines = stanzas[0].split('\n').map(l => l.trim()).filter(Boolean);
+  let subT = null;
+  if (style === 'hlines') {
+    const ti = firstLines.findIndex(l => !/^https?:\/\//.test(l));
+    const after = ti === -1 ? [] : firstLines.slice(ti + 1);
+    if (after.length && after[0].charAt(0) === '(') subT = after.join(' ');
+  } else if (firstLines.length >= 2 && firstLines[1].charAt(0) === '(') {
+    subT = firstLines.slice(1).reduce((a, b) => a.endsWith('-') ? a + b : a + ' ' + b);
+  }
+  const titlePart = title + (subT ? ' ' + subT : (titleHashTag ? ' ' + titleHashTag : ''));
+  const bodyPart = rest.join('\n\n');
+  const copyText = bodyPart ? titlePart + '\n\n' + bodyPart : titlePart;
 
   // Skip part markers ("1.", "Часть 2", "Присказка") when picking the blurb
   const isMarker = t => {
@@ -223,7 +242,7 @@ function parseEntry(raw, style) {
   const cardLines = srcLines.slice(0, 6);
 
   return {title, desc, lines: cardLines, yt: ytId(yt), isShort: /youtube\.com\/shorts\//.test(yt || ''),
-          image: images[0] || null, hasAudio: audio.length > 0, audio, localVid, download};
+          image: images[0] || null, hasAudio: audio.length > 0, audio, localVid, download, copyText};
 }
 
 function page(a) {
@@ -237,16 +256,25 @@ function page(a) {
                                   : 'https://www.youtube.com/watch?v=' + a.yt) : null;
   const go = '/#' + a.anchor;
   // Кнопки под заголовком — ТОЧНО как на карточке сайта (её решение
-  // 04.12.2026; переделано по её жалобе на «квадратные» кнопки): те же
-  // классы .yt-dl-btn / .poem-dl-btn / .yt-share-btn и те же SVG, тот же
-  // порядок, что на карточке: сначала «Скачать» (видео, только когда есть
-  // # download:), потом «Скачать MP3» (только когда есть # audio:), потом
-  // «Поделиться» (всегда; navigator.share, иначе копирование + «Скопировано ✓»).
+  // 04.12.2026; пять кнопок двумя рядами, как у карточки): ряд видео
+  // .yt-btn-row (.yt-btn-row--duo, когда обе кнопки) — «Смотреть на
+  // YouTube» (только когда есть видео) и «Скачать» (видео, только когда
+  // есть # download:); ряд действий .poem-actions--trio — «Скачать MP3»
+  // (только когда есть # audio:), «Поделиться» (всегда) и «Копировать»
+  // (всегда; текст с названием, как Copy на сайте, иначе ссылка).
   const DL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>';
   const SHARE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>';
-  const btns = (a.download ? `<a class="yt-dl-btn" href="${esc(a.download)}">${DL_SVG}Скачать</a>` : '') +
+  const WATCH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>';
+  const COPY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+  const ytRow = (ytUrl || a.download)
+    ? `<div class="yt-btn-row poem-yt-row${ytUrl && a.download ? ' yt-btn-row--duo' : ''}">` +
+      (ytUrl ? `<a class="yt-watch-btn" href="${esc(ytUrl)}" target="_blank" rel="noopener noreferrer">${WATCH_SVG}Смотреть на YouTube</a>` : '') +
+      (a.download ? `<a class="yt-dl-btn" href="${esc(a.download)}">${DL_SVG}Скачать</a>` : '') + `</div>` : '';
+  const actRow = `<div class="poem-actions poem-actions--trio">` +
     (a.audio || []).map(f => `<a class="poem-dl-btn" href="${SITE}/audio/${encodeURIComponent(f)}" download="${esc(f)}">${DL_SVG}Скачать MP3</a>`).join('') +
-    `<button class="yt-share-btn" type="button" onclick="sharePage(this)">${SHARE_SVG}Поделиться</button>`;
+    `<button class="yt-share-btn" type="button" onclick="sharePage(this)">${SHARE_SVG}Поделиться</button>` +
+    `<button class="yt-share-btn" type="button" onclick="copyPage(this)">${COPY_SVG}Копировать</button></div>`;
+  const btns = `<div class="pbtns">${ytRow}${actRow}</div>`;
   const body = ytUrl ? `
 <div class="vland">
 <a class="vcover" href="${esc(ytUrl)}" aria-label="Смотреть видео">
@@ -254,12 +282,12 @@ function page(a) {
 <span class="vplay">▶</span>
 </a>
 <p class="vtitle">${esc(a.title)}</p>
-<div class="poem-actions">${btns}</div>
+${btns}
 <p><a class="vsite" href="${esc(go)}">Открыть на iabard.com →</a></p>
 </div>` : `
 <div>
 <p>${esc(a.title)}</p>
-<div class="poem-actions">${btns}</div>
+${btns}
 <p><a href="${esc(go)}">Открыть на iabard.com →</a></p>
 </div>
 <script>location.replace(${JSON.stringify(go)});</script>`;
@@ -335,6 +363,19 @@ a{color:#c9a96e}
   letter-spacing:1px;text-transform:uppercase;transition:all 0.2s}
 .yt-dl-btn:hover{background:rgba(201,169,110,0.30);border-color:var(--gold);color:#fff}
 .yt-dl-btn svg{width:12px;height:12px;fill:currentColor;flex-shrink:0}
+.pbtns{width:min(92vw,480px);max-width:100%}
+.yt-btn-row{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0 24px}
+.yt-watch-btn{display:flex;width:fit-content;
+  align-items:center;gap:5px;padding:6px 16px;border-radius:16px;
+  background:rgba(18,6,24,0.55);border:1px solid rgba(204,0,0,0.35);
+  color:rgba(253,246,238,0.70);text-decoration:none;
+  font-family:'Raleway',sans-serif;font-size:0.58rem;
+  letter-spacing:1px;text-transform:uppercase;transition:all 0.2s}
+.yt-watch-btn:hover{background:rgba(204,0,0,0.12);border-color:rgba(204,0,0,0.7);color:rgba(253,246,238,0.95)}
+.yt-watch-btn svg{width:13px;height:13px;fill:#cc0000;flex-shrink:0}
+.yt-btn-row--duo{flex-direction:row;justify-content:center}
+.poem-actions--trio .poem-dl-btn,.poem-actions--trio .yt-share-btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center}
+.yt-btn-row--duo .yt-watch-btn,.yt-btn-row--duo .yt-dl-btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.5;padding:6px 8px}
 @media(max-width:460px){
   .poem-actions{gap:5px}
   .poem-actions .poem-dl-btn,.poem-actions .yt-share-btn{padding:6px 8px;letter-spacing:0.4px}
@@ -349,6 +390,7 @@ a{color:#c9a96e}
 </head>
 <body>${body}
 <script>
+var POEM_TEXT=${JSON.stringify(a.copyText||'').replace(/</g,'\\u003c')};
 function sharePage(btn){
   var u = location.href;
   if (navigator.share) { navigator.share({url: u}); return; }
@@ -357,12 +399,24 @@ function sharePage(btn){
     navigator.clipboard.writeText(u).then(done, function(){ fallbackCopy(u); done(); });
   } else { fallbackCopy(u); done(); }
 }
+function copyPage(btn){
+  // Как Copy на сайте (copyCardLink): текст произведения с названием;
+  // если текста нет — ссылка на страницу.
+  var t = POEM_TEXT || location.href;
+  var label = btn.innerHTML;
+  function done(ok){ btn.innerHTML = ok ? '✓ Скопировано' : 'Не удалось'; setTimeout(function(){ btn.innerHTML = label; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(fallbackCopy(t)); });
+  } else { done(fallbackCopy(t)); }
+}
 function fallbackCopy(t){
   var ta = document.createElement('textarea');
   ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); } catch (e) {}
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
   document.body.removeChild(ta);
+  return ok;
 }
 </script>
 </body>
@@ -483,7 +537,7 @@ async function main() {
         page({anchor, title: e.title, desc: e.desc || 'Ипатия Бард — стихи и духовная поэзия',
               image, imgW, imgH, yt: e.yt || null, isShort: !!e.isShort,
               lang: src.lang, locale: src.locale, download: e.download || null,
-              audio: e.audio || []}), 'utf8');
+              audio: e.audio || [], copyText: e.copyText || ''}), 'utf8');
       manifest.push({anchor, title: e.title, yt: e.yt || null, image});
 
       // A clip keeps its YouTube frame; the card is for entries without one.
