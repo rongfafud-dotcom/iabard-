@@ -62,6 +62,19 @@ a{color:#c9a96e}
   letter-spacing:1px;text-transform:uppercase;transition:all 0.2s}
 .yt-dl-btn:hover{background:rgba(201,169,110,0.30);border-color:var(--gold);color:#fff}
 .yt-dl-btn svg{width:12px;height:12px;fill:currentColor;flex-shrink:0}
+.pbtns{width:min(92vw,480px);max-width:100%}
+.yt-btn-row{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0 24px}
+.yt-watch-btn{display:flex;width:fit-content;
+  align-items:center;gap:5px;padding:6px 16px;border-radius:16px;
+  background:rgba(18,6,24,0.55);border:1px solid rgba(204,0,0,0.35);
+  color:rgba(253,246,238,0.70);text-decoration:none;
+  font-family:'Raleway',sans-serif;font-size:0.58rem;
+  letter-spacing:1px;text-transform:uppercase;transition:all 0.2s}
+.yt-watch-btn:hover{background:rgba(204,0,0,0.12);border-color:rgba(204,0,0,0.7);color:rgba(253,246,238,0.95)}
+.yt-watch-btn svg{width:13px;height:13px;fill:#cc0000;flex-shrink:0}
+.yt-btn-row--duo{flex-direction:row;justify-content:center}
+.poem-actions--trio .poem-dl-btn,.poem-actions--trio .yt-share-btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center}
+.yt-btn-row--duo .yt-watch-btn,.yt-btn-row--duo .yt-dl-btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.5;padding:6px 8px}
 @media(max-width:460px){
   .poem-actions{gap:5px}
   .poem-actions .poem-dl-btn,.poem-actions .yt-share-btn{padding:6px 8px;letter-spacing:0.4px}
@@ -77,11 +90,12 @@ a{color:#c9a96e}
 <body>
 <div>
 <p>Из декабря 2026</p>
-<div class="poem-actions"><button class="yt-share-btn" type="button" onclick="sharePage(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>Поделиться</button></div>
+<div class="pbtns"><div class="poem-actions poem-actions--trio"><button class="yt-share-btn" type="button" onclick="sharePage(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>Поделиться</button><button class="yt-share-btn" type="button" onclick="copyPage(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Копировать</button></div></div>
 <p><a href="/#poems--iz-dekabrya-2026">Открыть на iabard.com →</a></p>
 </div>
 <script>location.replace("/#poems--iz-dekabrya-2026");</script>
 <script>
+var POEM_TEXT="Из декабря 2026\n\nЗдравствуй, милая! Пишу тебе письмо, \nЧтобы то, что ты желаешь, всё пришло \nВ жизнь твою и в жизнь мою! Я -- это ты \nВ будущем, и там исполнились мечты!\n\nТы заработала наш первый миллион \nЛегко и радостно, и чудом, словно сон, \nПришёл успех и деньги — в корень зри! \nВедь людям нравятся и песни, и стихи!\n\nА изменилось ровным счётом ничего: \nТы кайфуешь, пишешь, чувствуя всё то,\nЧто в твоих стро́ках рифмами звучит, \nИ сам Господь тебе давно благоволит!\n\nВсе твои строки будут — просто эталон! \nТо, что желаешь, — для Творца  это закон!\nК тебе, родная,  в слове и привет летит,\nИ вся Вселенная с тобой сама парит!";
 function sharePage(btn){
   var u = location.href;
   if (navigator.share) { navigator.share({url: u}); return; }
@@ -90,12 +104,24 @@ function sharePage(btn){
     navigator.clipboard.writeText(u).then(done, function(){ fallbackCopy(u); done(); });
   } else { fallbackCopy(u); done(); }
 }
+function copyPage(btn){
+  // Как Copy на сайте (copyCardLink): текст произведения с названием;
+  // если текста нет — ссылка на страницу.
+  var t = POEM_TEXT || location.href;
+  var label = btn.innerHTML;
+  function done(ok){ btn.innerHTML = ok ? '✓ Скопировано' : 'Не удалось'; setTimeout(function(){ btn.innerHTML = label; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(fallbackCopy(t)); });
+  } else { done(fallbackCopy(t)); }
+}
 function fallbackCopy(t){
   var ta = document.createElement('textarea');
   ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
   document.body.appendChild(ta); ta.select();
-  try { document.execCommand('copy'); } catch (e) {}
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
   document.body.removeChild(ta);
+  return ok;
 }
 </script>
 </body>
