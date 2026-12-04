@@ -873,7 +873,21 @@
     /* SITE SEARCH (header) — виден всегда: под вкладками в шапке и в липком меню.
        Выпадающий список один на оба поля: он лежит в body (position:fixed),
        потому что шапка-карточка имеет overflow:hidden и обрезала бы его. */
-    .site-search-wrap{display:flex;justify-content:center;margin-top:16px;width:100%}
+    /* Поля НЕПРОЗРАЧНЫЕ (фон как у списка), с яркой золотой рамкой — чтобы
+       читались на фотографии в шапке. Скругление 24px и шрифт — как у .poem-search. */
+    .site-search-wrap{display:flex;justify-content:center;margin-top:16px;width:100%;padding:0 16px}
+    .site-search-box{position:relative;width:100%;max-width:320px}
+    .site-search-wrap .poem-search,.snav-search-wrap .poem-search{
+      background:rgba(14,6,22,0.97);border:1px solid rgba(201,169,110,0.65)}
+    .site-search-wrap .poem-search:focus,.snav-search-wrap .poem-search:focus{
+      border-color:rgba(201,169,110,0.9)}
+    .site-search-wrap .poem-search::placeholder,.snav-search-wrap .poem-search::placeholder{
+      color:rgba(201,169,110,0.75)}
+    .site-search-wrap .poem-search{max-width:none;padding-right:44px}
+    .site-search-go{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+      background:none;border:none;color:#c9a96e;font-size:1.25rem;line-height:1;
+      padding:6px 8px;cursor:pointer;font-family:'Cormorant Garamond',serif}
+    .site-search-go:hover,.site-search-go:focus-visible{color:#e8d5a8}
     #site-search-drop{position:fixed;z-index:2000;display:none;max-height:320px;overflow-y:auto;
       background:rgba(14,6,22,0.97);border:1px solid rgba(201,169,110,0.35);border-radius:12px;
       box-shadow:0 10px 30px rgba(0,0,0,0.55);text-align:left;-webkit-overflow-scrolling:touch}
@@ -890,10 +904,12 @@
       font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem}
     /* Поиск в липком меню: справа от кнопок на десктопе, отдельной строкой на телефоне */
     .snav-search-wrap{position:relative;display:flex;align-items:center;flex:0 1 210px;min-width:0;padding:0 10px}
-    .snav-search-wrap .poem-search{width:100%;padding:7px 14px;font-size:0.95rem}
+    .snav-search-wrap .poem-search{width:100%;padding:7px 36px 7px 14px;font-size:0.95rem}
+    .snav-search-wrap .site-search-go{right:14px}
     @media(max-width:640px){
       .snav-search-wrap{flex:1 1 100%;order:10;padding:8px 12px 10px}
       .snav-search-wrap .poem-search{font-size:1rem}
+      .snav-search-wrap .site-search-go{right:16px}
       .site-search-wrap{margin-top:12px}
     }
 
@@ -949,6 +965,7 @@
   </div>
   <div class="snav-search-wrap">
     <input type="search" class="poem-search site-search" placeholder="Поиск…" aria-label="Поиск по сайту" autocomplete="off">
+    <button type="button" class="site-search-go" aria-label="Найти">→</button>
   </div>
 </nav>
 
@@ -1000,7 +1017,10 @@
       </div>
     </div>
     <div class="site-search-wrap">
-      <input type="search" class="poem-search site-search" placeholder="Найти произведение…" aria-label="Поиск по сайту" autocomplete="off">
+      <div class="site-search-box">
+        <input type="search" class="poem-search site-search" placeholder="Найти произведение…" aria-label="Поиск по сайту" autocomplete="off">
+        <button type="button" class="site-search-go" aria-label="Найти">→</button>
+      </div>
     </div>
   </div>
   <div class="card-bottom">
@@ -3693,6 +3713,17 @@ function _goSearchAnchor(panelId,anchor){
         var e=active>=0?current[active]:current[0];
         if(e){var v=e.t;close();input.value=v;input.blur();_siteSearchGo(e);}
       }
+    });
+  });
+  document.querySelectorAll('.site-search-go').forEach(function(btn){
+    btn.addEventListener('mousedown',function(ev){ev.preventDefault();});
+    btn.addEventListener('click',function(ev){
+      ev.stopPropagation();
+      var wrap=btn.closest('.site-search-wrap,.snav-search-wrap');
+      var input=wrap?wrap.querySelector('.site-search'):null;
+      if(!input)return;
+      input.focus();
+      if(input.value.trim().length>=2)render(input);
     });
   });
   document.addEventListener('click',function(ev){
