@@ -223,7 +223,7 @@ function parseEntry(raw, style) {
   const cardLines = srcLines.slice(0, 6);
 
   return {title, desc, lines: cardLines, yt: ytId(yt), isShort: /youtube\.com\/shorts\//.test(yt || ''),
-          image: images[0] || null, hasAudio: audio.length > 0, localVid, download};
+          image: images[0] || null, hasAudio: audio.length > 0, audio, localVid, download};
 }
 
 function page(a) {
@@ -236,11 +236,17 @@ function page(a) {
   const ytUrl = a.yt ? (a.isShort ? 'https://www.youtube.com/shorts/' + a.yt
                                   : 'https://www.youtube.com/watch?v=' + a.yt) : null;
   const go = '/#' + a.anchor;
-  // Кнопки под заголовком (её решение 04.12.2026): «Скачать» — только когда
-  // у записи есть # download:, «Поделиться» — всегда, копирует ссылку на
-  // эту страницу (или вызывает navigator.share, где он есть).
-  const btns = (a.download ? `<a class="vbtn" href="${esc(a.download)}" download>Скачать</a>` : '') +
-    `<button class="vbtn" type="button" onclick="sharePage(this)">Поделиться</button>`;
+  // Кнопки под заголовком — ТОЧНО как на карточке сайта (её решение
+  // 04.12.2026; переделано по её жалобе на «квадратные» кнопки): те же
+  // классы .yt-dl-btn / .poem-dl-btn / .yt-share-btn и те же SVG, тот же
+  // порядок, что на карточке: сначала «Скачать» (видео, только когда есть
+  // # download:), потом «Скачать MP3» (только когда есть # audio:), потом
+  // «Поделиться» (всегда; navigator.share, иначе копирование + «Скопировано ✓»).
+  const DL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>';
+  const SHARE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>';
+  const btns = (a.download ? `<a class="yt-dl-btn" href="${esc(a.download)}">${DL_SVG}Скачать</a>` : '') +
+    (a.audio || []).map(f => `<a class="poem-dl-btn" href="${SITE}/audio/${encodeURIComponent(f)}" download="${esc(f)}">${DL_SVG}Скачать MP3</a>`).join('') +
+    `<button class="yt-share-btn" type="button" onclick="sharePage(this)">${SHARE_SVG}Поделиться</button>`;
   const body = ytUrl ? `
 <div class="vland">
 <a class="vcover" href="${esc(ytUrl)}" aria-label="Смотреть видео">
@@ -248,12 +254,12 @@ function page(a) {
 <span class="vplay">▶</span>
 </a>
 <p class="vtitle">${esc(a.title)}</p>
-<p class="vbtns">${btns}</p>
+<div class="poem-actions">${btns}</div>
 <p><a class="vsite" href="${esc(go)}">Открыть на iabard.com →</a></p>
 </div>` : `
 <div>
 <p>${esc(a.title)}</p>
-<p class="vbtns">${btns}</p>
+<div class="poem-actions">${btns}</div>
 <p><a href="${esc(go)}">Открыть на iabard.com →</a></p>
 </div>
 <script>location.replace(${JSON.stringify(go)});</script>`;
@@ -262,6 +268,9 @@ function page(a) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Great+Vibes&family=Raleway:wght@300;400;500;700;800&display=swap" rel="stylesheet">
 <title>${esc(a.title)} — Ипатия Бард</title>
 <link rel="canonical" href="${esc(target)}">
 <meta name="description" content="${esc(a.desc)}">
@@ -291,6 +300,7 @@ ${a.yt ? `<meta property="og:video" content="https://www.youtube-nocookie.com/em
 <meta name="twitter:description" content="${esc(a.desc)}">
 <meta name="twitter:image" content="${esc(a.image)}">
 <style>
+html{--gold:#c9a96e}
 html,body{height:100%}
 body{margin:0;display:flex;align-items:center;justify-content:center;
 background:#1e1220;color:#e8ddd0;font-family:Georgia,'Times New Roman',serif;text-align:center;padding:24px}
@@ -301,9 +311,40 @@ a{color:#c9a96e}
 .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;background:rgba(204,0,0,.93);color:#fff;font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.55);pointer-events:none}
 .vtitle{font-size:1.4rem;color:#e8ddd0;margin:0}
 .vsite{font-size:1rem}
-.vbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0}
-.vbtn{display:inline-block;padding:10px 22px;border:1px solid #c9a96e;border-radius:8px;background:transparent;color:#c9a96e;font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:none}
-.vbtn:hover{background:rgba(201,169,110,.12)}
+/* Кнопки — те же правила, что у карточки на главной (index.html):
+   маленькие «пилюли» Raleway 0.58rem uppercase, скругление 16px. */
+.poem-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 20px}
+.poem-dl-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 16px;border-radius:16px;
+  background:rgba(18,6,24,0.55);border:1px solid rgba(201,169,110,0.30);
+  color:rgba(253,246,238,0.70);text-decoration:none;
+  font-family:'Raleway',sans-serif;font-size:0.58rem;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s}
+.poem-dl-btn:hover{background:rgba(201,169,110,0.12);border-color:rgba(201,169,110,0.7);color:rgba(253,246,238,0.95)}
+.poem-dl-btn svg{width:12px;height:12px;fill:currentColor;flex-shrink:0}
+.yt-share-btn{display:flex;width:fit-content;align-items:center;gap:5px;
+  padding:6px 16px;border-radius:16px;background:rgba(18,6,24,0.55);
+  border:1px solid rgba(201,169,110,0.30);color:rgba(253,246,238,0.70);
+  font-family:'Raleway',sans-serif;font-size:0.58rem;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+.yt-share-btn:hover{background:rgba(201,169,110,0.12);border-color:rgba(201,169,110,0.7);color:rgba(253,246,238,0.95)}
+.yt-share-btn svg{width:12px;height:12px;fill:currentColor;flex-shrink:0}
+.yt-dl-btn{display:flex;width:fit-content;
+  align-items:center;gap:5px;padding:6px 16px;border-radius:16px;
+  background:rgba(201,169,110,0.15);border:1px solid rgba(201,169,110,0.50);
+  color:rgba(253,246,238,0.85);text-decoration:none;
+  font-family:'Raleway',sans-serif;font-size:0.58rem;
+  letter-spacing:1px;text-transform:uppercase;transition:all 0.2s}
+.yt-dl-btn:hover{background:rgba(201,169,110,0.30);border-color:var(--gold);color:#fff}
+.yt-dl-btn svg{width:12px;height:12px;fill:currentColor;flex-shrink:0}
+@media(max-width:460px){
+  .poem-actions{gap:5px}
+  .poem-actions .poem-dl-btn,.poem-actions .yt-share-btn{padding:6px 8px;letter-spacing:0.4px}
+}
+@media(max-width:379px){
+  .poem-actions{gap:3px}
+  .poem-actions .poem-dl-btn,.poem-actions .yt-share-btn{
+    padding:6px 4px;font-size:0.52rem;letter-spacing:0;gap:3px}
+  .poem-actions .poem-dl-btn svg,.poem-actions .yt-share-btn svg{width:11px;height:11px}
+}
 </style>
 </head>
 <body>${body}
@@ -441,7 +482,8 @@ async function main() {
       fs.writeFileSync(path.join(OUT, anchor + '.html'),
         page({anchor, title: e.title, desc: e.desc || 'Ипатия Бард — стихи и духовная поэзия',
               image, imgW, imgH, yt: e.yt || null, isShort: !!e.isShort,
-              lang: src.lang, locale: src.locale, download: e.download || null}), 'utf8');
+              lang: src.lang, locale: src.locale, download: e.download || null,
+              audio: e.audio || []}), 'utf8');
       manifest.push({anchor, title: e.title, yt: e.yt || null, image});
 
       // A clip keeps its YouTube frame; the card is for entries without one.
