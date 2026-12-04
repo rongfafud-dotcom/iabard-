@@ -222,6 +222,8 @@ https://youtube.com/shorts/dnT099JFCAQ?si=RjLeH8aGts2WemSX
 Чудеса все творим понемножку,
 А амбиций нам, бабам, хватает!
 
+# download: https://github.com/rongfafud-dotcom/iabard-/releases/download/video-zolotaya-rybka/zolotaya-rybka.mp4
+
 ===
 
 Колобок
@@ -258,6 +260,8 @@ https://youtube.com/shorts/I-WGgEKAgBE?si=vLCZfjuSAWw4qeOU
 Выносить неблагодарных.... Ведь итог
 Этой сказки всем известен, и конец —
 Он один! А кто дослушал, тот — мудрец!
+
+# download: https://github.com/rongfafud-dotcom/iabard-/releases/download/video-kolobok/kolobok.mp4
 
 ===
 
@@ -305,6 +309,8 @@ https://youtube.com/shorts/aYXK746E4QM?si=QMxE68LDPKCOrW99
 Долго и счастливо она с ним заживёт…
 Так всё закончится, по сути, хорошо!
 На этом сказочки конец! Финито! Всё!
+
+# download: https://github.com/rongfafud-dotcom/iabard-/releases/download/video-zolushka/zolushka.mp4
 
 ===
 
@@ -447,6 +453,9 @@ https://youtube.com/shorts/aYXK746E4QM?si=QMxE68LDPKCOrW99
 https://youtube.com/shorts/SfNwDtRoGJE?si=ytejHQV8aKuIEpdI
 
 # audio: gusenica-i-babochka.mp3
+
+# download: https://github.com/rongfafud-dotcom/iabard-/releases/download/video-gusenica-i-babochka/gusenica-i-babochka.mp4
+
 ===
 
 Сказка о потерянном времени
@@ -564,3 +573,5 @@ https://youtube.com/shorts/SfNwDtRoGJE?si=ytejHQV8aKuIEpdI
 https://youtube.com/shorts/P9_qFMYy_cM?si=Lo9O0405HCGOaas8
 
 # audio: basni-krylova.mp3
+
+# download: https://github.com/rongfafud-dotcom/iabard-/releases/download/video-basni-krylova/basni-krylova.mp4
