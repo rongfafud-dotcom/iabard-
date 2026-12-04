@@ -11,9 +11,9 @@
 <meta property="og:title" content="Better Than Mountains Are Only Mountains… — Ипатия Бард">
 <meta property="og:description" content="The evening fell… Long shadows drifted down the height, The crimson apple of the sun burned to its end. Through leaves the mist came pouring, soft and silver-white, And wrapped…">
 <meta property="og:url" content="https://iabard.com/#en--better-than-mountains-are">
-<meta property="og:image" content="https://i.ytimg.com/vi/EItliOEryb8/hqdefault.jpg">
-<meta property="og:image:width" content="480">
-<meta property="og:image:height" content="360">
+<meta property="og:image" content="https://i.ytimg.com/vi/EItliOEryb8/maxresdefault.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
 <meta property="og:image:alt" content="Better Than Mountains Are Only Mountains… — Ипатия Бард">
 <meta property="og:locale" content="en_US">
 <meta property="og:video" content="https://www.youtube-nocookie.com/embed/EItliOEryb8">
@@ -30,7 +30,7 @@
 <meta name="twitter:creator" content="@ia_bard">
 <meta name="twitter:title" content="Better Than Mountains Are Only Mountains… — Ипатия Бард">
 <meta name="twitter:description" content="The evening fell… Long shadows drifted down the height, The crimson apple of the sun burned to its end. Through leaves the mist came pouring, soft and silver-white, And wrapped…">
-<meta name="twitter:image" content="https://i.ytimg.com/vi/EItliOEryb8/hqdefault.jpg">
+<meta name="twitter:image" content="https://i.ytimg.com/vi/EItliOEryb8/maxresdefault.jpg">
 <style>
 html,body{height:100%}
 body{margin:0;display:flex;align-items:center;justify-content:center;
@@ -42,16 +42,37 @@ a{color:#c9a96e}
 .vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88px;height:88px;border-radius:50%;background:rgba(204,0,0,.93);color:#fff;font-size:2rem;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(0,0,0,.55);pointer-events:none}
 .vtitle{font-size:1.4rem;color:#e8ddd0;margin:0}
 .vsite{font-size:1rem}
+.vbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:0}
+.vbtn{display:inline-block;padding:10px 22px;border:1px solid #c9a96e;border-radius:8px;background:transparent;color:#c9a96e;font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:none}
+.vbtn:hover{background:rgba(201,169,110,.12)}
 </style>
 </head>
 <body>
 <div class="vland">
 <a class="vcover" href="https://www.youtube.com/watch?v=EItliOEryb8" aria-label="Смотреть видео">
-<img src="https://i.ytimg.com/vi/EItliOEryb8/hqdefault.jpg" alt="Better Than Mountains Are Only Mountains… — Ипатия Бард">
+<img src="https://i.ytimg.com/vi/EItliOEryb8/maxresdefault.jpg" alt="Better Than Mountains Are Only Mountains… — Ипатия Бард">
 <span class="vplay">▶</span>
 </a>
 <p class="vtitle">Better Than Mountains Are Only Mountains…</p>
+<p class="vbtns"><button class="vbtn" type="button" onclick="sharePage(this)">Поделиться</button></p>
 <p><a class="vsite" href="/#en--better-than-mountains-are">Открыть на iabard.com →</a></p>
 </div>
+<script>
+function sharePage(btn){
+  var u = location.href;
+  if (navigator.share) { navigator.share({url: u}); return; }
+  var done = function(){ btn.textContent = 'Скопировано ✓'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(u).then(done, function(){ fallbackCopy(u); done(); });
+  } else { fallbackCopy(u); done(); }
+}
+function fallbackCopy(t){
+  var ta = document.createElement('textarea');
+  ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+</script>
 </body>
 </html>
