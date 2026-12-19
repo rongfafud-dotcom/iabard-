@@ -12285,3 +12285,6 @@ https://youtube.com/shorts/hnFhvZZ44wE
 Но я не виноватая!
 
 https://youtube.com/shorts/IBn0tNe2LxY
+
+# audio: idet-koza-rogataya.mp3
+# download: https://github.com/rongfafud-dotcom/iabard-/releases/download/video-idet-koza-rogataya/idet-koza-rogataya.mp4
