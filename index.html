@@ -2036,15 +2036,13 @@ function goShopItem(itemId){
 }
 function goOrder(){
   closeDrop();
-  if(typeof _pauseReveal==='function')_pauseReveal(1600);
   switchTab('author',document.getElementById('tab-author'));
   var tries=0;
-  function tryScroll(){
+  (function poll(){
     var el=document.getElementById('order-form');
-    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}
-    else if(++tries<20){setTimeout(tryScroll,100);}
-  }
-  setTimeout(tryScroll,100);
+    if(el){setTimeout(function(){_scrollToAnchor(el);},220);return;}
+    if(++tries<20){setTimeout(poll,100);}
+  })();
 }
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function audioExtLabel(f){var m=String(f).match(/\.([a-z0-9]+)$/i);return m?m[1].toUpperCase():'AUDIO';}
