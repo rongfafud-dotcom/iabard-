@@ -890,6 +890,10 @@
       color:rgba(201,169,110,0.75)}
     .site-search-wrap .poem-search{max-width:none;padding:9px 34px 9px 12px;border-radius:999px;font-size:0.95rem}
     .site-search-wrap .site-search-go{right:4px;font-size:1.1rem;padding:6px}
+    .site-order-btn{display:block;width:100%;background:rgba(14,6,22,0.97);border:1px solid rgba(201,169,110,0.65);
+      border-radius:999px;padding:9px 12px;color:rgba(253,246,238,0.9);font-family:'Cormorant Garamond',serif;
+      font-size:0.95rem;letter-spacing:1px;text-align:center;cursor:pointer;transition:border-color 0.2s}
+    .site-order-btn:hover,.site-order-btn:focus-visible{border-color:rgba(201,169,110,0.9);color:#e8d5a8}
     .site-search-go{position:absolute;right:6px;top:50%;transform:translateY(-50%);
       background:none;border:none;color:#c9a96e;font-size:1.25rem;line-height:1;
       padding:6px 8px;cursor:pointer;font-family:'Cormorant Garamond',serif}
@@ -1034,7 +1038,9 @@
       </div>
       <div class="site-search-col" aria-hidden="true"></div>
       <div class="site-search-col" aria-hidden="true"></div>
-      <div class="site-search-col" aria-hidden="true"></div>
+      <div class="site-search-col">
+        <button type="button" class="site-order-btn" onclick="goOrder()">Заказ</button>
+      </div>
     </div>
   </div>
   <div class="card-bottom">
@@ -1585,7 +1591,7 @@
 
       <div class="author-poem-card" style="margin-top:36px">
         <!-- Contact Form -->
-        <div class="contact-form-wrap">
+        <div class="contact-form-wrap" id="order-form">
           <p class="contact-form-title">Написать автору</p>
           <form name="contact" method="POST" class="contact-form" onsubmit="handleContact(event,this)">
             <input type="text" name="_gotcha" class="contact-honeypot" tabindex="-1" autocomplete="off">
@@ -2019,6 +2025,18 @@ function goShopItem(itemId){
   var tries=0;
   function tryScroll(){
     var el=document.getElementById(itemId);
+    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}
+    else if(++tries<20){setTimeout(tryScroll,100);}
+  }
+  setTimeout(tryScroll,100);
+}
+function goOrder(){
+  closeDrop();
+  if(typeof _pauseReveal==='function')_pauseReveal(1600);
+  switchTab('author',document.getElementById('tab-author'));
+  var tries=0;
+  function tryScroll(){
+    var el=document.getElementById('order-form');
     if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}
     else if(++tries<20){setTimeout(tryScroll,100);}
   }
